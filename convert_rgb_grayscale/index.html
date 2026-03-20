@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RGB → Grayscale Converter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1e1e2f, #2c2c54);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: #2f2f4f;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      text-align: center;
+      width: 400px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    input {
+      margin-bottom: 15px;
+    }
+
+    canvas {
+      max-width: 100%;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    .buttons {
+      margin-top: 15px;
+    }
+
+    button {
+      margin: 5px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .convert { background: #4caf50; color: white; }
+    .download { background: #2196f3; color: white; }
+    .reset { background: #f44336; color: white; }
+
+    button:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>RGB → Grayscale</h1>
+
+  <input type="file" id="upload" accept="image/*">
+  <br>
+
+  <canvas id="canvas"></canvas>
+
+  <div class="buttons">
+    <button class="convert" onclick="convertToGrayscale()">Converter</button>
+    <button class="download" onclick="downloadImage()">Download</button>
+    <button class="reset" onclick="resetImage()">Resetar</button>
+  </div>
+</div>
+
+<script>
+  const upload = document.getElementById('upload');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+
+  let originalImage = null;
+
+  upload.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const img = new Image();
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+      img.src = event.target.result;
+    }
+
+    img.onload = function() {
+      canvas.width = img.width;
+      canvas.height = img.height;
+      ctx.drawImage(img, 0, 0);
+      originalImage = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    }
+
+    reader.readAsDataURL(file);
+  });
+
+  function convertToGrayscale() {
+    if (!originalImage) return;
+
+    let imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    let data = imageData.data;
+
+    for (let i = 0; i < data.length; i += 4) {
+      let r = data[i];
+      let g = data[i + 1];
+      let b = data[i + 2];
+
+      // Fórmula luminância
+      let gray = 0.3 * r + 0.59 * g + 0.11 * b;
+
+      data[i] = data[i + 1] = data[i + 2] = gray;
+    }
+
+    ctx.putImageData(imageData, 0, 0);
+  }
+
+  function downloadImage() {
+    const link = document.createElement('a');
+    link.download = 'grayscale.png';
+    link.href = canvas.toDataURL();
+    link.click();
+  }
+
+  function resetImage() {
+    if (!originalImage) return;
+    ctx.putImageData(originalImage, 0, 0);
+  }
+</script>
+
+</body>
+</html>
